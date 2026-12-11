@@ -1,0 +1,15 @@
+name: get
+on: push
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir hf && cd hf && npm install hyperframes@0.8.225 && cd ..
+          tar czf hf.tar.gz hf
+          split -b 25m -d --additional-suffix=.zip hf.tar.gz hf-part-
+          gh release create hf hf-part-* --repo "$GITHUB_REPOSITORY" --notes ""
+        env:
+          GH_TOKEN: ${{ github.token }}
